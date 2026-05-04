@@ -13,5 +13,5 @@ services:
         && /usr/sbin/nginx -g 'daemon off;'
     volumes:
       - penpot_assets:/opt/data/assets
-      - C:/Projects/PlanningTool/research/penpot-local/nginx.conf.template:/tmp/nginx.conf.template:ro
-      - C:/Projects/PlanningTool/research/penpot-local/planningtool-bridge.js:/opt/planningtool/planningtool-bridge.js:ro
+      - ${PLANNINGTOOL_ROOT}/research/penpot-local/nginx.conf.template:/tmp/nginx.conf.template:ro
+      - ${PLANNINGTOOL_ROOT}/research/penpot-local/planningtool-bridge.js:/opt/planningtool/planningtool-bridge.js:ro
