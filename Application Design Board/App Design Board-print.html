@@ -1,0 +1,1258 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>App Design Board — Wireframes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  /* Print mode: stack all screens vertically, hide tabs */
+  body { background: #fff; }
+  .tabs { display: none !important; }
+  .stage { padding: 12px 16px 24px !important; display: block !important; }
+  .screen { display: block !important; max-width: none !important; }
+  .screen + .screen { margin-top: 28px; break-before: page; }
+  .app-footer { display: none; }
+
+  @page { size: A3 landscape; margin: 10mm; }
+  @media print {
+    html, body { background: #fff !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .app-header { border-bottom: 1px solid #cfcfcf; }
+    .screen { break-inside: avoid; page-break-inside: avoid; }
+    .screen + .screen { break-before: page; page-break-before: always; }
+    .win, .dd-stage, .flow-step, .dialog-card, .kind-card { break-inside: avoid; page-break-inside: avoid; }
+    .caret-bar { animation: none !important; opacity: 1; }
+    .spinner { animation: none !important; }
+    .editor-mini .caret-bar { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ========== Header ========== -->
+  <header class="app-header">
+    <h1 class="title">
+      App Design Board
+      <small>// wireframe v1 · クリーンローファイ · モノクロ</small>
+    </h1>
+    <div class="meta">
+      アプリの 画面一覧 / 画面設計 / 画面遷移 / データ設計 / 必要アセット を 1ツールで設計するための UI 案
+    </div>
+  </header>
+
+  <!-- ========== Tabs ========== -->
+  <nav class="tabs" id="tabs">
+    <button class="tab is-active" data-target="s1"><span class="num">01</span> メイン画面（グラフ + 詳細）</button>
+    <button class="tab"            data-target="s2"><span class="num">02</span> Markdown ドキュメント編集</button>
+    <button class="tab"            data-target="s3"><span class="num">03</span> DB（アセット）管理</button>
+    <button class="tab"            data-target="s4"><span class="num">04</span> ;; DB 引用ドロップダウン</button>
+    <button class="tab"            data-target="s5"><span class="num">05</span> 必要アセット算出フロー</button>
+    <button class="tab"            data-target="s6"><span class="num">06</span> ノードの種類 + ダイアログ集</button>
+  </nav>
+
+  <!-- ========== Stage ========== -->
+  <main class="stage">
+
+    <!-- ============================================================
+         SCREEN 01 : メイン画面
+         ============================================================ -->
+    <section class="screen is-active" id="s1" data-screen-label="01 メイン画面">
+      <div class="screen-head">
+        <h2>01 — メイン画面：ノードグラフ + ノード詳細インスペクタ</h2>
+        <div class="desc">
+          左：画面遷移を描くノードグラフエディタ（Edrawmind / SimpleMind 風）。<br>
+          右：選択中ノードの構成ツリー。<br>
+          上：選択ノードのスタイル変更などのメニューバー。
+        </div>
+      </div>
+
+      <div class="win">
+        <div class="win-titlebar">
+          <div class="lights"><span></span><span></span><span></span></div>
+          <div class="crumbs">MyApp / プロジェクト「カジュアルRPG」 / メイン</div>
+          <div class="right">⌘ S を押して保存</div>
+        </div>
+
+        <!-- File menu bar (OS-style) -->
+        <div class="menubar">
+          <button class="menu-item">File ▾</button>
+          <button class="menu-item">Edit ▾</button>
+          <button class="menu-item">View ▾</button>
+          <button class="menu-item">Node ▾</button>
+          <button class="menu-item">Database ▾</button>
+          <button class="menu-item">Export ▾</button>
+          <button class="menu-item">Help ▾</button>
+          <span class="menubar-status">プロジェクト「カジュアルRPG」 · 一時保存済 17:02 · ⌘S で確定保存</span>
+        </div>
+
+        <!-- Top toolbar (style menu for selected node) -->
+        <div class="toolbar">
+          <div class="group">
+            <span class="lbl">選択</span>
+            <span class="mono">タイトル画面</span>
+            <span class="muted mono">(node-001)</span>
+          </div>
+          <div class="group">
+            <span class="lbl">形状</span>
+            <button class="btn btn-icon" title="矩形">▭</button>
+            <button class="btn btn-icon is-active" title="角丸矩形">▢</button>
+            <button class="btn btn-icon" title="楕円">◯</button>
+            <button class="btn btn-icon" title="ひし形">◇</button>
+          </div>
+          <div class="group">
+            <span class="lbl">枠線</span>
+            <button class="btn btn-icon">─</button>
+            <button class="btn btn-icon">═</button>
+            <button class="btn btn-icon">┄</button>
+          </div>
+          <div class="group">
+            <span class="lbl">塗り</span>
+            <span class="swatch" style="background:#fff"></span>
+            <span class="swatch" style="background:#ebebe6"></span>
+            <span class="swatch" style="background:#cfcfcf"></span>
+            <span class="swatch" style="background:#1a1a1a"></span>
+          </div>
+          <div class="group">
+            <span class="lbl">ラベル</span>
+            <button class="btn"><b>B</b></button>
+            <button class="btn"><i>I</i></button>
+            <button class="btn"><span class="mono">A−</span></button>
+            <button class="btn"><span class="mono">A+</span></button>
+          </div>
+          <div class="group">
+            <span class="lbl">表示</span>
+            <button class="btn is-active">サムネイル</button>
+            <button class="btn">ミニ</button>
+            <button class="btn">リスト</button>
+          </div>
+          <div class="group" style="margin-left:auto; border-right:none; padding-right:0;">
+            <button class="btn">＋ノード追加</button>
+            <button class="btn btn-primary">必要アセット算出</button>
+          </div>
+        </div>
+
+        <!-- Main split: graph + inspector -->
+        <div class="main-split">
+
+          <!-- Graph canvas -->
+          <div class="graph">
+            <div class="canvas-meta">CANVAS · 1,200 × 720 · zoom 100%</div>
+
+            <!-- SVG edges drawn first, behind nodes -->
+            <svg class="edges" viewBox="0 0 900 600" preserveAspectRatio="none">
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+                        markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#3a3a3a"/>
+                </marker>
+              </defs>
+              <!-- Splash → Title -->
+              <path d="M 110 130 C 200 130, 240 170, 320 200" stroke="#3a3a3a" stroke-width="1.25" fill="none" marker-end="url(#arrow)"/>
+              <!-- Title → 課金 -->
+              <path d="M 360 280 C 280 350, 220 380, 170 430" stroke="#3a3a3a" stroke-width="1.25" fill="none" marker-end="url(#arrow)"/>
+              <!-- Title → ニュース -->
+              <path d="M 410 290 C 410 350, 410 390, 410 430" stroke="#3a3a3a" stroke-width="1.25" fill="none" marker-end="url(#arrow)"/>
+              <!-- Title → 設定 -->
+              <path d="M 460 280 C 540 350, 600 380, 650 430" stroke="#3a3a3a" stroke-width="1.25" fill="none" marker-end="url(#arrow)"/>
+              <!-- ニュース → トピック -->
+              <path d="M 480 470 C 560 470, 620 470, 700 470" stroke="#3a3a3a" stroke-width="1.25" stroke-dasharray="4 4" fill="none" marker-end="url(#arrow)"/>
+            </svg>
+
+            <!-- アプリ起動: 処理ノード -->
+            <div class="node-proc" style="left:18px; top:30px;">
+              <span class="proc-ic">▶</span>
+              <span class="proc-lbl">アプリ起動</span>
+            </div>
+
+            <!-- Splash node (画面ノード, mini表示) -->
+            <div class="node screen-node mini-screen" style="left:18px; top:96px;">
+              <div class="screen-thumb noimg">[ NO IMAGE ]<br><span class="ratio">9:16</span></div>
+              <div class="screen-cap">スプラッシュ <span class="hid">node-000</span></div>
+            </div>
+
+            <!-- ロード処理: 処理ノード (ひし形=分岐っぽく) -->
+            <div class="node-proc diamond" style="left:170px; top:166px;">
+              <span class="proc-ic">◇</span>
+              <span class="proc-lbl">ロード処理</span>
+            </div>
+
+            <!-- Title node (画面ノード, selected) -->
+            <div class="node screen-node is-selected" style="left:330px; top:120px;">
+              <div class="screen-thumb">
+                <div class="thumb-mock">
+                  <div class="tm-bg"></div>
+                  <div class="tm-logo">LOGO</div>
+                  <div class="tm-btn">課金</div>
+                  <div class="tm-btn">ニュース</div>
+                  <div class="tm-btn">設定</div>
+                </div>
+                <span class="ratio">9:16</span>
+              </div>
+              <div class="screen-cap">タイトル画面 <span class="hid">node-001</span></div>
+            </div>
+
+            <!-- 課金 node (画面、No Image) -->
+            <div class="node screen-node" style="left:90px; top:400px;">
+              <div class="screen-thumb noimg">[ NO IMAGE ]<br><span class="ratio">9:16</span></div>
+              <div class="screen-cap">課金画面 <span class="hid">node-002</span></div>
+            </div>
+
+            <!-- ニュース node (画面) -->
+            <div class="node screen-node" style="left:330px; top:400px;">
+              <div class="screen-thumb">
+                <div class="thumb-mock">
+                  <div class="tm-row"></div><div class="tm-row"></div><div class="tm-row"></div>
+                </div>
+                <span class="ratio">9:16</span>
+              </div>
+              <div class="screen-cap">ニュース画面 <span class="hid">node-003</span></div>
+            </div>
+
+            <!-- 設定 node (画面) -->
+            <div class="node screen-node" style="left:570px; top:400px;">
+              <div class="screen-thumb noimg">[ NO IMAGE ]<br><span class="ratio">9:16</span></div>
+              <div class="screen-cap">設定画面 <span class="hid">node-004</span></div>
+            </div>
+
+            <!-- ニュース詳細: 画面 mini -->
+            <div class="node screen-node mini-screen" style="left:720px; top:400px;">
+              <div class="screen-thumb noimg">[ NO IMG ]<br><span class="ratio">9:16</span></div>
+              <div class="screen-cap">ニュース詳細 <span class="hid">node-005</span></div>
+            </div>
+
+            <!-- グループ枠 (例: メニュー画面群を囲む) -->
+            <div class="group-frame" style="left:78px; top:380px; width:680px; height:160px;">
+              <div class="group-label">SECTION : メニューシーン</div>
+            </div>
+
+            <!-- edge labels -->
+            <div class="edge-lbl" style="left:160px; top:330px;">課金ボタン タップ →</div>
+            <div class="edge-lbl" style="left:355px; top:340px;">ニュース →</div>
+            <div class="edge-lbl" style="left:545px; top:330px;">設定 →</div>
+
+            <div class="zoom-pill">
+              <span>−</span><span>100%</span><span>＋</span><span>⛶</span>
+            </div>
+          </div>
+
+          <!-- Inspector -->
+          <aside class="inspector">
+            <div class="insp-tabs">
+              <button class="is-active">構成</button>
+              <button>プロパティ</button>
+              <button>遷移</button>
+              <button>変更履歴</button>
+            </div>
+            <div class="insp-body">
+
+              <div class="insp-section">
+                <h4>NODE</h4>
+                <div class="props">
+                  <div class="k">名前</div>     <div class="v">タイトル画面</div>
+                  <div class="k">ID</div>       <div class="v mono">node-001</div>
+                  <div class="k">タグ</div>     <div class="v mono">screen / entry</div>
+                  <div class="k">.md</div>      <div class="v mono">title.md  <span class="muted">— ダブルクリックで開く</span></div>
+                </div>
+              </div>
+
+              <div class="insp-section">
+                <h4>構成ツリー</h4>
+                <div class="tree">
+                  <ul>
+                    <li>
+                      <span class="leaf"><b>タイトルウインドウ</b></span>
+                      <ul>
+                        <li><span class="leaf">
+                          <span class="ref"><span class="ic">🖼</span>frame_main</span>
+                          <span class="note">ウインドウフレーム</span>
+                        </span></li>
+                        <li><span class="leaf">
+                          <span class="ref"><span class="ic">🖼</span>logo_title</span>
+                          <span class="note">タイトルロゴ</span>
+                        </span></li>
+                        <li><span class="leaf">
+                          <span class="ref"><span class="ic">🖼</span>Title</span>
+                          <span class="note">背景画像</span>
+                        </span></li>
+                        <li><span class="leaf">
+                          <span class="ref"><span class="ic">📝</span>version</span>
+                          <span class="note">バージョン情報</span>
+                        </span></li>
+                        <li><span class="leaf">
+                          <span class="ref"><span class="ic">🎵</span>bgm_title</span>
+                          <span class="note">タイトルBGM</span>
+                        </span></li>
+                      </ul>
+                    </li>
+                    <li>
+                      <span class="leaf"><b>メニューウインドウ</b></span>
+                      <ul>
+                        <li>
+                          <span class="leaf">課金ボタン</span>
+                          <ul>
+                            <li><span class="leaf"><span class="ref"><span class="ic">📝</span>btn_purchase</span></span></li>
+                            <li><span class="leaf"><span class="ref"><span class="ic">🖼</span>icon_coin</span></span></li>
+                            <li><span class="leaf note">→ 課金画面へ遷移</span></li>
+                          </ul>
+                        </li>
+                        <li>
+                          <span class="leaf">ニュースボタン</span>
+                          <ul>
+                            <li><span class="leaf note">→ ニュース画面へ遷移</span></li>
+                          </ul>
+                        </li>
+                        <li>
+                          <span class="leaf">設定ボタン</span>
+                          <ul>
+                            <li><span class="leaf note">→ 設定画面へ遷移</span></li>
+                          </ul>
+                        </li>
+                      </ul>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="insp-section">
+                <h4>遷移 <span class="mono" style="margin-left:auto; font-size:10px; color: var(--ink-4); text-transform:none; letter-spacing:0;">read-only · グラフで接続したエッジの自動集計</span></h4>
+                <div class="props">
+                  <div class="k">←から</div>
+                  <div class="v" style="display:flex; gap:4px; flex-wrap:wrap;">
+                    <span class="node-chip"><span class="ic">▢</span>スプラッシュ<span class="jump">↗</span></span>
+                  </div>
+                  <div class="k">→へ</div>
+                  <div class="v" style="display:flex; gap:4px; flex-wrap:wrap;">
+                    <span class="node-chip"><span class="ic">▢</span>課金画面<span class="edge-lbl-inline">課金ボタン タップ</span><span class="jump">↗</span></span>
+                    <span class="node-chip"><span class="ic">▢</span>ニュース画面<span class="edge-lbl-inline">ニュース タップ</span><span class="jump">↗</span></span>
+                    <span class="node-chip"><span class="ic">▢</span>設定画面<span class="edge-lbl-inline">設定 タップ</span><span class="jump">↗</span></span>
+                  </div>
+                </div>
+                <div class="mono" style="font-size: 10.5px; color: var(--ink-4); margin-top: 8px; line-height: 1.55;">
+                  • チップクリック → グラフ上の該当ノードへジャンプ＋選択<br>
+                  • 追加 / 削除 / ラベル編集はグラフ上で行う（テキスト編集は不可）
+                </div>
+              </div>
+
+              <div class="callout" style="margin-top:6px;">
+                <span class="tag">TIP</span>
+                <div class="body">
+                  ノードをダブルクリックすると <span class="kbd">title.md</span> が開きます（→ Markdown 編集タブ）。
+                </div>
+              </div>
+
+              <div class="insp-section" style="margin-top: 18px;">
+                <h4>変更履歴 <span class="mono" style="margin-left:auto; font-size:10px; color: var(--ink-4); text-transform:none; letter-spacing:0;">.md の変更ログ · 自動記録</span></h4>
+                <ul class="changelog">
+                  <li>
+                    <span class="cl-date">2026/04/18</span>
+                    <span class="cl-msg" contenteditable="true">背景画像を画面別にするため DB 参照を追加。</span>
+                    <span class="cl-meta mono">編集済 · クリックで編集</span>
+                  </li>
+                  <li>
+                    <span class="cl-date">2026/04/12</span>
+                    <span class="cl-msg" contenteditable="true">変更</span>
+                    <span class="cl-meta mono">自動記録 · クリックでコメント追記</span>
+                  </li>
+                  <li>
+                    <span class="cl-date">2026/04/09</span>
+                    <span class="cl-msg" contenteditable="true">変更</span>
+                    <span class="cl-meta mono">自動記録</span>
+                  </li>
+                  <li>
+                    <span class="cl-date">2026/04/06</span>
+                    <span class="cl-msg" contenteditable="true">新規作成</span>
+                    <span class="cl-meta mono">自動記録</span>
+                  </li>
+                </ul>
+                <div class="mono" style="font-size: 10.5px; color: var(--ink-4); margin-top: 8px; line-height: 1.55;">
+                  • 新規作成 / 変更時に行が自動で追加される<br>
+                  • メッセージ部分をクリックで書き換え可能（例：「変更」→「BGMをループ再生に修正」）
+                </div>
+              </div>
+
+            </div>
+          </aside>
+
+        </div>
+      </div>
+
+      <div class="legend">
+        <div class="item"><span class="swatch-line"></span> 画面遷移（実線・矢印）</div>
+        <div class="item"><span class="swatch-line dashed"></span> モーダル / サブ遷移</div>
+        <div class="item">🖼 画像 · 📝 テキスト · 🎵 音声 はDBの種別アイコン</div>
+        <div class="item">[ ] 選択中ノードはアウトライン強調</div>
+      </div>
+    </section>
+
+
+    <!-- ============================================================
+         SCREEN 02 : Markdown editor
+         ============================================================ -->
+    <section class="screen" id="s2" data-screen-label="02 Markdown編集">
+      <div class="screen-head">
+        <h2>02 — Markdown ドキュメント編集（Typora 風）</h2>
+        <div class="desc">
+          左：ノード一覧（クリックでドキュメント切替）／中央：エディタ（Markdown ソース）／右：プレビュー。<br>
+          画面半分でノードを切り替えてさっとドキュメントを行き来できる。
+        </div>
+      </div>
+
+      <div class="win">
+        <div class="win-titlebar">
+          <div class="lights"><span></span><span></span><span></span></div>
+          <div class="crumbs">MyApp / docs / title.md</div>
+          <div class="right">⌘ ⇧ P · コマンド</div>
+        </div>
+
+        <div class="toolbar">
+          <div class="group">
+            <span class="lbl">表示</span>
+            <button class="btn">ソースのみ</button>
+            <button class="btn is-active">2ペイン</button>
+            <button class="btn">プレビューのみ</button>
+          </div>
+          <div class="group">
+            <span class="lbl">挿入</span>
+            <button class="btn">H1</button>
+            <button class="btn">H2</button>
+            <button class="btn"><b>B</b></button>
+            <button class="btn"><i>I</i></button>
+            <button class="btn">•</button>
+            <button class="btn">⌗ コード</button>
+          </div>
+          <div class="group">
+            <span class="lbl">DB引用</span>
+            <button class="btn"><span class="kbd">;;</span> + space</button>
+            <span class="muted">で DB 選択UI が出ます</span>
+          </div>
+          <div class="group" style="margin-left:auto; border-right:none;">
+            <button class="btn">エクスポート ▾</button>
+          </div>
+        </div>
+
+        <div class="editor-shell">
+
+          <!-- node list -->
+          <aside class="node-list">
+            <div class="nl-head">NODES (8)</div>
+            <ul>
+              <li><span class="ic">▢</span>スプラッシュ</li>
+              <li class="is-active"><span class="ic">▢</span>タイトル画面</li>
+              <li><span class="ic">▢</span>課金画面</li>
+              <li><span class="ic">▢</span>ニュース画面</li>
+              <li><span class="indent"></span><span class="ic">▢</span>ニュース詳細</li>
+              <li><span class="ic">▢</span>設定画面</li>
+              <li><span class="indent"></span><span class="ic">▢</span>音量設定</li>
+              <li><span class="indent"></span><span class="ic">▢</span>言語設定</li>
+            </ul>
+          </aside>
+
+          <!-- source editor -->
+          <div class="editor-pane">
+            <div class="pane-head">
+              <span class="filename">title.md</span>
+              <span>変更あり ●</span>
+            </div>
+            <div class="pane-body">
+<div class="md-src"><span class="h1"># タイトル画面</span>
+
+ゲーム起動後、スプラッシュから遷移してくる入口画面。<span class="sym">BGM</span> はループ再生する。
+
+<span class="h2">## 構成</span>
+
+- タイトルウインドウ
+  - フレーム画像： <span class="ref"><span class="ic">🖼</span>frame_main</span>
+  - タイトルロゴ： <span class="ref"><span class="ic">🖼</span>logo_title</span>
+  - 背景画像   ： <span class="ref"><span class="ic">🖼</span>Title</span>
+  - バージョン ： <span class="ref"><span class="ic">📝</span>version</span>
+  - BGM        ： <span class="ref"><span class="ic">🎵</span>bgm_title</span>
+- メニューウインドウ
+  - 課金ボタン → <span class="ref"><span class="ic">▢</span>node-002</span>
+  - ニュース   → <span class="ref"><span class="ic">▢</span>node-003</span>
+  - 設定       → <span class="ref"><span class="ic">▢</span>node-004</span>
+
+<span class="h2">## 仕様メモ</span>
+
+- バージョンは右下に小さく表示
+- BGM は <span class="ref"><span class="ic">🎵</span>bgm_title</span> をループ
+- 閉じるボタン（<span class="ref"><span class="ic">🖼</span>icon_close</span>）はモーダル時のみ表示<span class="caret-bar"></span>
+</div>
+            </div>
+          </div>
+
+          <!-- preview -->
+          <div class="preview-pane">
+            <div class="pane-head">
+              <span class="filename">プレビュー</span>
+              <span>同期スクロール</span>
+            </div>
+            <div class="pane-body md-render">
+              <h1>タイトル画面</h1>
+              <p>ゲーム起動後、スプラッシュから遷移してくる入口画面。BGM はループ再生する。</p>
+
+              <h2>構成</h2>
+              <ul>
+                <li>タイトルウインドウ
+                  <ul>
+                    <li>フレーム画像： <span class="ref image"><span class="ic">🖼</span>frame_main<span class="preview"></span></span></li>
+                    <li>タイトルロゴ： <span class="ref image"><span class="ic">🖼</span>logo_title<span class="preview"></span></span></li>
+                    <li>背景画像： <span class="ref image"><span class="ic">🖼</span>Title<span class="preview"></span></span></li>
+                    <li>バージョン： <span class="ref"><span class="ic">📝</span>version</span></li>
+                    <li>BGM： <span class="ref"><span class="ic">🎵</span>bgm_title</span></li>
+                  </ul>
+                </li>
+                <li>メニューウインドウ
+                  <ul>
+                    <li>課金ボタン → <span class="ref"><span class="ic">▢</span>node-002</span></li>
+                    <li>ニュース → <span class="ref"><span class="ic">▢</span>node-003</span></li>
+                    <li>設定 → <span class="ref"><span class="ic">▢</span>node-004</span></li>
+                  </ul>
+                </li>
+              </ul>
+
+              <h2>仕様メモ</h2>
+              <ul>
+                <li>バージョンは右下に小さく表示</li>
+                <li>BGM は <span class="ref"><span class="ic">🎵</span>bgm_title</span> をループ</li>
+                <li>閉じるボタン（<span class="ref image"><span class="ic">🖼</span>icon_close<span class="preview"></span></span>）はモーダル時のみ表示</li>
+              </ul>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="callout" style="margin-top:14px;">
+        <span class="tag">仕様</span>
+        <div class="body">
+          DB引用ピル <span class="ref" style="display:inline-flex;align-items:center;gap:4px;border:1px solid #1a1a1a;border-radius:4px;padding:1px 6px;background:#f3f3ef;font-family:var(--font-mono);font-size:11px;"><span class="ic" style="display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;border-right:1px solid #cfcfcf;margin:0 4px 0 -2px;font-size:9px;">🖼</span>Title</span> は
+          ソース上では <span class="kbd">;;img/Title</span> のような短い記法で保存され、表示は <b>DBアイコン + ID</b>。
+          画像レコードは右端にプレビュー、音声は再生ボタン（プレビュー時）に変化する。
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ============================================================
+         SCREEN 03 : DB management
+         ============================================================ -->
+    <section class="screen" id="s3" data-screen-label="03 DB管理">
+      <div class="screen-head">
+        <h2>03 — DB（アセット）管理 ／ Excel ライクな簡易テーブル</h2>
+        <div class="desc">
+          DB毎にアイコンと名前。<br>
+          各レコードは ID + 任意カラム（テキスト / 画像 / 音声 / 他DB参照）。
+        </div>
+      </div>
+
+      <div class="win">
+        <div class="win-titlebar">
+          <div class="lights"><span></span><span></span><span></span></div>
+          <div class="crumbs">MyApp / db / 背景画像</div>
+          <div class="right">6 records · 4 columns</div>
+        </div>
+
+        <div class="db-shell">
+
+          <aside class="db-sidebar">
+            <div class="ds-head">
+              DATABASES
+              <button class="btn btn-icon" title="新規DB">＋</button>
+            </div>
+            <ul>
+              <li class="is-active"><span class="ic">🖼</span>背景画像 <span class="count">6</span></li>
+              <li><span class="ic">🖼</span>UIフレーム <span class="count">4</span></li>
+              <li><span class="ic">🖼</span>アイコン <span class="count">22</span></li>
+              <li><span class="ic">🎵</span>BGM <span class="count">5</span></li>
+              <li><span class="ic">🎵</span>SE <span class="count">18</span></li>
+              <li><span class="ic">📝</span>テキスト辞書 <span class="count">132</span></li>
+              <li><span class="ic">📚</span>イベントシナリオ <span class="count">12</span></li>
+              <li><span class="ic">🧝</span>キャラクター <span class="count">9</span></li>
+            </ul>
+          </aside>
+
+          <div class="db-main">
+            <div class="db-toolbar">
+              <div class="name">
+                <span class="ic">🖼</span>
+                <span class="nm">背景画像</span>
+                <span class="muted mono">/ アイコン編集 · 名前変更</span>
+              </div>
+              <div class="right">
+                <button class="btn">＋カラム</button>
+                <button class="btn">＋レコード</button>
+                <button class="btn">フィルタ</button>
+                <button class="btn">CSV ▾</button>
+              </div>
+            </div>
+
+            <div style="overflow:auto;">
+            <table class="sheet">
+              <thead>
+                <tr>
+                  <th class="idx">#</th>
+                  <th>ID <span class="col-type">[primary]</span><span class="caret">▾</span></th>
+                  <th>開発名称 <span class="col-type">[text]</span><span class="caret">▾</span></th>
+                  <th>画像ファイル <span class="col-type">[image]</span><span class="caret">▾</span></th>
+                  <th>作成済 <span class="col-type">[bool]</span><span class="caret">▾</span></th>
+                  <th>備考 <span class="col-type">[text]</span><span class="caret">▾</span></th>
+                  <th style="width:32px;">＋</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="idx">1</td>
+                  <td class="id-cell">Splash</td>
+                  <td>スプラッシュ背景</td>
+                  <td><span class="img-thumb"></span>/Background_Splash.png</td>
+                  <td><span class="check on"></span></td>
+                  <td class="muted">—</td>
+                  <td></td>
+                </tr>
+                <tr class="selected">
+                  <td class="idx">2</td>
+                  <td class="id-cell">Title</td>
+                  <td>タイトル背景</td>
+                  <td><span class="img-thumb"></span>/Background_Title.png</td>
+                  <td><span class="check on"></span></td>
+                  <td class="muted">—</td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <td class="idx">3</td>
+                  <td class="id-cell">News</td>
+                  <td>ニュース一覧背景</td>
+                  <td><span class="img-thumb"></span>/Background_Black.png</td>
+                  <td><span class="check"></span></td>
+                  <td>仮素材</td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <td class="idx">4</td>
+                  <td class="id-cell">Topic</td>
+                  <td>ニュース詳細背景</td>
+                  <td><span class="img-thumb"></span>/Background_Black.png</td>
+                  <td><span class="check"></span></td>
+                  <td>仮素材</td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <td class="idx">5</td>
+                  <td class="id-cell">Setting</td>
+                  <td>設定背景</td>
+                  <td><span class="img-thumb"></span>/Background_Setting.png</td>
+                  <td><span class="check"></span></td>
+                  <td>要作成</td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <td class="idx">6</td>
+                  <td class="id-cell">PurchaseInApp</td>
+                  <td>課金背景</td>
+                  <td><span class="img-thumb"></span>/Background_PurchaseInApp.png</td>
+                  <td><span class="check on"></span></td>
+                  <td class="muted">—</td>
+                  <td></td>
+                </tr>
+                <tr class="add-row">
+                  <td class="idx">＋</td>
+                  <td colspan="6">＋ 新しいレコードを追加</td>
+                </tr>
+              </tbody>
+            </table>
+            </div>
+
+            <div style="padding:14px 16px 18px; display:grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+              <div class="callout">
+                <span class="tag">列の型</span>
+                <div class="body">
+                  <span class="mono">primary · text · number · bool · image · audio · file · ref(別DB)</span>
+                </div>
+              </div>
+              <div class="callout">
+                <span class="tag">引用</span>
+                <div class="body">
+                  Markdown 内では <span class="kbd">;;</span> + space → 「<b>背景画像 / Title</b>」と書くと、表示は <span class="ref" style="display:inline-flex;gap:4px;border:1px solid #1a1a1a;border-radius:4px;padding:1px 6px;background:#f3f3ef;font-family:var(--font-mono);font-size:11px;"><span class="ic" style="display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;border-right:1px solid #cfcfcf;margin:0 4px 0 -2px;font-size:9px;">🖼</span>Title</span>。
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ============================================================
+         SCREEN 04 : ;; dropdown 3-step
+         ============================================================ -->
+    <section class="screen" id="s4" data-screen-label="04 ;;ドロップダウン">
+      <div class="screen-head">
+        <h2>04 — ;; DB引用ドロップダウン（瞬間UI）</h2>
+        <div class="desc">
+          Markdown 編集中、<span class="kbd">;;</span> + 半角スペースでインライン UI が出る。<br>
+          DB → ID → 確定 の 3ステップ。
+        </div>
+      </div>
+
+      <div class="dd-stage">
+        <div style="display:flex; align-items:baseline; justify-content: space-between;">
+          <div class="mono" style="color: var(--ink-3); font-size: 11px; letter-spacing: 0.06em;">DROPDOWN — INLINE OVERLAY ON EDITOR</div>
+          <div class="mono" style="color: var(--ink-3); font-size: 11px;">trigger: <span class="kbd">;;</span> + <span class="kbd">space</span> · ↑↓ で移動 · ⏎ 選択 · esc キャンセル</div>
+        </div>
+
+        <div class="dd-row">
+
+          <!-- STEP 1 -->
+          <div class="dd-step">
+            <span class="step-num">Step 1</span>
+            <h3>データベース選択</h3>
+            <div class="desc">どのDBから引用するか。<br>カーソル直下にドロップダウンが出る。</div>
+
+            <div class="editor-mini">
+              本文中の説明…<br>
+              使う背景は <span class="typed">;; </span><span class="caret-bar"></span>
+
+              <div class="popover" style="left: 110px; top: 42px;">
+                <div class="pop-label">データベースを選択 <span>▾</span></div>
+                <ul>
+                  <li><span class="ic">🖼</span>背景画像</li>
+                  <li class="is-hover"><span class="ic">🎵</span>BGM</li>
+                  <li><span class="ic">📚</span>イベントシナリオ</li>
+                  <li><span class="ic">🧝</span>キャラクター</li>
+                  <li class="add-row">＋ 新しいDBを作成</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 2 -->
+          <div class="dd-step">
+            <span class="step-num">Step 2</span>
+            <h3>データID選択</h3>
+            <div class="desc">DBアイコンが先頭に固定され、続けて ID 候補が出る。<br>タイプして絞り込みも可能。</div>
+
+            <div class="editor-mini">
+              本文中の説明…<br>
+              使う背景は <span class="insert-pill" style="vertical-align: -3px;"><span class="ic">🖼</span>背景画像 / </span><span class="caret-bar"></span>
+
+              <div class="popover" style="left: 218px; top: 42px;">
+                <div class="pop-label">データIDを選択 <span>▾</span></div>
+                <ul>
+                  <li><span class="ic">🖼</span>Splash</li>
+                  <li class="is-hover"><span class="ic">🖼</span>Title</li>
+                  <li><span class="ic">🖼</span>News</li>
+                  <li><span class="ic">🖼</span>Topic</li>
+                  <li><span class="ic">🖼</span>Setting</li>
+                  <li><span class="ic">🖼</span>PurchaseInApp</li>
+                  <li class="add-row">＋ 新しいレコードを追加</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 3 -->
+          <div class="dd-step">
+            <span class="step-num">Step 3</span>
+            <h3>選択完了</h3>
+            <div class="desc">確定すると、その場に <b>「DBアイコン + ID」</b>のピルが挿入される。<br>クリックで再編集 / DBへジャンプ。</div>
+
+            <div class="editor-mini">
+              本文中の説明…<br>
+              使う背景は <span class="insert-pill" style="vertical-align: -3px;"><span class="ic">🖼</span>背景画像 / Splash</span><span class="caret-bar"></span>
+              <br><br>
+              <span class="ghost">…次の文を続けて入力できる。</span>
+            </div>
+          </div>
+
+        </div>
+
+        <div style="margin-top: 22px; display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px;">
+          <div class="callout"><span class="tag">why ;;</span><div class="body">片手で同時押し不要。普通の本文ではほぼ使わない記号。</div></div>
+          <div class="callout"><span class="tag">保存形式</span><div class="body">本文ソース上は <span class="kbd">;;img/Title</span> のような短い参照に保存される。</div></div>
+          <div class="callout"><span class="tag">編集</span><div class="body">挿入後のピルをクリック → ステップ1から再選択できる。</div></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ============================================================
+         SCREEN 05 : Asset extraction flow
+         ============================================================ -->
+    <section class="screen" id="s5" data-screen-label="05 必要アセット算出フロー">
+      <div class="screen-head">
+        <h2>05 — 必要アセット算出フロー（6ステップ）</h2>
+        <div class="desc">
+          全体の設計案から、実装する機能だけを抜粋して<br>
+          「使うアセット一覧」を生成 → CSV / Markdown でダウンロード。
+        </div>
+      </div>
+
+      <div class="flow">
+
+        <!-- STEP 1 -->
+        <div class="flow-step">
+          <div class="num">1<small>BUTTON</small></div>
+          <div class="body">
+            <h3>「必要アセット算出」ボタンを押下</h3>
+            <div class="desc">トップツールバー右端のボタンから入る。グラフ全体を対象にした算出モードに切り替わる。</div>
+            <div class="vis">
+              <!-- mini toolbar -->
+              <div style="display:flex; align-items:center; gap:10px; padding: 6px 8px; border:1px solid var(--line); background: var(--paper); border-radius: 4px;">
+                <span class="mono muted" style="font-size:11px;">…</span>
+                <span class="divider-v" style="height:18px;"></span>
+                <button class="btn">＋ノード追加</button>
+                <button class="btn btn-primary" style="outline: 2px solid var(--ink); outline-offset: 3px;">必要アセット算出</button>
+                <span class="muted" style="font-size:11px;">← クリック</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2 -->
+        <div class="flow-step">
+          <div class="num">2<small>SELECT</small></div>
+          <div class="body">
+            <h3>算出したいノードを選択</h3>
+            <div class="desc">グラフ上を選択モードに切替。Shift / 矩形ドラッグで複数選択。選択ノードはハイライト、非選択は薄表示。</div>
+            <div class="vis">
+              <div class="mini-graph">
+                <div class="mn sel" style="left:18px; top:60px;">スプラッシュ</div>
+                <div class="mn sel" style="left:128px; top:30px;">タイトル</div>
+                <div class="mn dim" style="left:240px; top:80px;">課金</div>
+                <div class="mn sel" style="left:240px; top:30px;">ニュース</div>
+                <div class="mn dim" style="left:240px; top:130px;">設定</div>
+                <div class="mn sel" style="left:360px; top:30px;">ニュース詳細</div>
+                <!-- selection rectangle -->
+                <div style="position:absolute; left:8px; top:18px; width:480px; height:60px; border:1.5px dashed var(--ink); background: rgba(0,0,0,0.04); border-radius: 4px;"></div>
+              </div>
+              <div class="mono muted" style="font-size: 11px; margin-top: 8px;">選択中: 4 ノード（スプラッシュ / タイトル / ニュース / ニュース詳細）</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3 -->
+        <div class="flow-step">
+          <div class="num">3<small>CONFIRM</small></div>
+          <div class="body">
+            <h3>「選択中のノードから算出」を押下</h3>
+            <div class="desc">同じボタンが状態に応じてラベルを切替。選択数を表示。</div>
+            <div class="vis">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <button class="btn btn-primary">選択中のノードから算出 (4)</button>
+                <button class="btn">キャンセル</button>
+                <span class="muted" style="font-size:11px;">→ 押下で処理開始</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 4 -->
+        <div class="flow-step">
+          <div class="num">4<small>WORKING</small></div>
+          <div class="body">
+            <h3>処理中オーバーレイ</h3>
+            <div class="desc">背景はハッチで覆って他の要素に触らせない。スピナー＋進捗。完了で自動的に Step 5 へ。</div>
+            <div class="vis">
+              <div class="modal-shade">
+                <div class="modal-card">
+                  <span class="spinner"></span>
+                  <div><b>必要アセットを算出中…</b></div>
+                  <div class="muted mono" style="font-size:11px; margin-top:4px;">4 / 4 ノードを走査 · 12 / 18 引用を解決</div>
+                  <div class="progress-bar"><span></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 5 -->
+        <div class="flow-step">
+          <div class="num">5<small>RESULT</small></div>
+          <div class="body">
+            <h3>別ウィンドウで結果を表示</h3>
+            <div class="desc">結果は新規タブ／ウィンドウ。DB別にグルーピングして表示。表示形式は CSV / Markdown を切替可能。</div>
+            <div class="vis">
+              <div class="result-win">
+                <div class="rw-head">
+                  <span>＊ 新規ウィンドウ — 必要アセット結果 (4ノード · 14アセット)</span>
+                  <span>2026-04-18 17:02</span>
+                </div>
+                <div class="result-tabs">
+                  <button class="is-active">テーブル</button>
+                  <button>Markdown</button>
+                  <button>CSV (raw)</button>
+                </div>
+                <div class="result-body">
+                  <div class="result-toolbar">
+                    <span>形式:</span>
+                    <div class="format-tabs">
+                      <button class="is-active">CSV</button>
+                      <button>Markdown</button>
+                      <button>JSON</button>
+                    </div>
+                    <span class="muted" style="margin-left:10px;">DB別にグループ表示</span>
+                    <div class="right">
+                      <button class="btn">📋 コピー</button>
+                      <button class="btn btn-primary">⇩ ダウンロード</button>
+                    </div>
+                  </div>
+
+                  <table class="sheet">
+                    <thead>
+                      <tr>
+                        <th style="width:90px;">DB</th>
+                        <th style="width:140px;">ID</th>
+                        <th>開発名称</th>
+                        <th>使用ノード</th>
+                        <th style="width:90px;">作成済</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td><span class="ic" style="display:inline-block;width:14px;height:14px;border:1px solid #cfcfcf;text-align:center;line-height:14px;font-size:9px;">🖼</span> 背景画像</td><td class="id-cell">Splash</td><td>スプラッシュ背景</td><td>スプラッシュ</td><td><span class="check on"></span></td></tr>
+                      <tr><td><span class="ic" style="display:inline-block;width:14px;height:14px;border:1px solid #cfcfcf;text-align:center;line-height:14px;font-size:9px;">🖼</span> 背景画像</td><td class="id-cell">Title</td><td>タイトル背景</td><td>タイトル</td><td><span class="check on"></span></td></tr>
+                      <tr><td><span class="ic" style="display:inline-block;width:14px;height:14px;border:1px solid #cfcfcf;text-align:center;line-height:14px;font-size:9px;">🖼</span> 背景画像</td><td class="id-cell">News</td><td>ニュース一覧背景</td><td>ニュース</td><td><span class="check"></span></td></tr>
+                      <tr><td><span class="ic" style="display:inline-block;width:14px;height:14px;border:1px solid #cfcfcf;text-align:center;line-height:14px;font-size:9px;">🖼</span> 背景画像</td><td class="id-cell">Topic</td><td>ニュース詳細背景</td><td>ニュース詳細</td><td><span class="check"></span></td></tr>
+                      <tr><td><span class="ic" style="display:inline-block;width:14px;height:14px;border:1px solid #cfcfcf;text-align:center;line-height:14px;font-size:9px;">🎵</span> BGM</td><td class="id-cell">bgm_title</td><td>タイトルBGM</td><td>タイトル</td><td><span class="check on"></span></td></tr>
+                      <tr><td><span class="ic" style="display:inline-block;width:14px;height:14px;border:1px solid #cfcfcf;text-align:center;line-height:14px;font-size:9px;">📝</span> テキスト辞書</td><td class="id-cell">version</td><td>バージョン文字列</td><td>タイトル</td><td><span class="check on"></span></td></tr>
+                      <tr><td><span class="ic" style="display:inline-block;width:14px;height:14px;border:1px solid #cfcfcf;text-align:center;line-height:14px;font-size:9px;">🖼</span> アイコン</td><td class="id-cell">icon_close</td><td>閉じるボタン</td><td>ニュース詳細</td><td><span class="check on"></span></td></tr>
+                      <tr><td colspan="5" class="muted mono" style="text-align:center; font-size:11px;">… 他 7 件</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 6 -->
+        <div class="flow-step">
+          <div class="num">6<small>DOWNLOAD</small></div>
+          <div class="body">
+            <h3>形式を選択して保存（ダウンロード）</h3>
+            <div class="desc">CSV / Markdown / JSON を選んでファイルをダウンロード。ファイル名は自動生成。</div>
+            <div class="vis">
+              <div style="display:flex; align-items:center; gap: 14px; flex-wrap: wrap;">
+                <div class="format-tabs">
+                  <button class="is-active">CSV</button>
+                  <button>Markdown</button>
+                  <button>JSON</button>
+                </div>
+                <span class="mono muted">→ assets_2026-04-18_1702.csv</span>
+                <button class="btn btn-primary">⇩ ダウンロード</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- ============================================================
+         SCREEN 06 : ノードの種類 + ダイアログ集
+         ============================================================ -->
+    <section class="screen" id="s6" data-screen-label="06 ノードの種類とダイアログ">
+      <div class="screen-head">
+        <h2>06 — ノードの種類 + ダイアログ集</h2>
+        <div class="desc">
+          ノード4種の見た目／File メニューから出るダイアログ／<br>
+          ノード右クリックメニュー／DBノードの圧縮・展開／グループノード。
+        </div>
+      </div>
+
+      <div class="dd-stage" style="margin-bottom: 26px;">
+        <div class="mono" style="color: var(--ink-3); font-size: 11px; letter-spacing: 0.06em; margin-bottom: 12px;">A. ノードの種類（4種）</div>
+
+        <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap: 22px; align-items: start;">
+          <div class="kind-card">
+            <div class="kind-num">1</div>
+            <div class="kind-title">処理ノード</div>
+            <div class="kind-desc">テキスト＋アイコン。.md は持たない。<br>形状を変えて分岐などを表現。</div>
+            <div class="kind-vis">
+              <div class="node-proc"><span class="proc-ic">▶</span><span class="proc-lbl">アプリ起動</span></div>
+              <div class="node-proc"><span class="proc-ic">⟳</span><span class="proc-lbl">ロード処理</span></div>
+              <div class="node-proc diamond"><span class="proc-ic">◇</span><span class="proc-lbl">ログイン済?</span></div>
+            </div>
+            <div class="kind-meta mono">右クリック → アイコン編集 / 形状変更</div>
+          </div>
+
+          <div class="kind-card">
+            <div class="kind-num">2</div>
+            <div class="kind-title">画面ノード</div>
+            <div class="kind-desc">画面画像が必須。比率はプロジェクトで指定。<br>未設定時は <span class="kbd">[No Image]</span>。</div>
+            <div class="kind-vis">
+              <div class="node screen-node">
+                <div class="screen-thumb">
+                  <div class="thumb-mock"><div class="tm-bg"></div><div class="tm-logo">LOGO</div><div class="tm-btn">開始</div></div>
+                  <span class="ratio">9:16</span>
+                </div>
+                <div class="screen-cap">タイトル画面</div>
+              </div>
+              <div class="node screen-node">
+                <div class="screen-thumb noimg">[ NO IMAGE ]<br><span class="ratio">9:16</span></div>
+                <div class="screen-cap">設定画面</div>
+              </div>
+            </div>
+            <div class="kind-meta mono">右クリック → 画面デザインを指定 / Ctrl+V で貼り付け</div>
+          </div>
+
+          <div class="kind-card">
+            <div class="kind-num">3</div>
+            <div class="kind-title">DBノード</div>
+            <div class="kind-desc">DB1つ＝1ノード。圧縮で見出しのみ／<br>展開で項目別ポートからリンク。</div>
+            <div class="kind-vis">
+              <div class="db-node">
+                <div class="db-node-head"><span class="db-port"></span>🧝 キャラクター<span class="db-port"></span></div>
+                <div class="db-row"><span class="db-port"></span><span class="ty">A</span>Name<span class="db-port"></span></div>
+                <div class="db-row"><span class="db-port"></span><span class="ty">🖼</span>顔画像<span class="db-port active"></span></div>
+                <div class="db-row"><span class="db-port"></span><span class="ty">0</span>HP<span class="db-port"></span></div>
+                <div class="db-row"><span class="db-port"></span><span class="ty">🤚</span>装備<span class="db-port active"></span></div>
+              </div>
+              <div class="db-node compact" style="margin-top:6px;">
+                <div class="db-node-head"><span class="db-port"></span>🤚 装備品 <span class="muted mono" style="font-size:9.5px; margin-left:auto;">▸ 圧縮中</span><span class="db-port"></span></div>
+              </div>
+            </div>
+            <div class="kind-meta mono">▸/▾ で圧縮・展開 · 太線=見出し同士 · 細線=項目同士</div>
+          </div>
+
+          <div class="kind-card">
+            <div class="kind-num">4</div>
+            <div class="kind-title">グループ / セクション</div>
+            <div class="kind-desc">複数ノードを枠で囲んで区切る。<br>シーン / モジュール単位の整理に。</div>
+            <div class="kind-vis">
+              <div style="position:relative; height: 130px;">
+                <div class="group-frame" style="position:absolute; inset:0;">
+                  <div class="group-label">SECTION : メニューシーン</div>
+                </div>
+                <div class="node-proc" style="position:absolute; left:14px; top:36px;"><span class="proc-ic">▢</span><span class="proc-lbl">A</span></div>
+                <div class="node-proc" style="position:absolute; left:80px; top:36px;"><span class="proc-ic">▢</span><span class="proc-lbl">B</span></div>
+                <div class="node-proc" style="position:absolute; left:148px; top:36px;"><span class="proc-ic">▢</span><span class="proc-lbl">C</span></div>
+              </div>
+            </div>
+            <div class="kind-meta mono">折りたたみ可 · 色/ラベル変更可</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dd-stage" style="margin-bottom: 26px;">
+        <div class="mono" style="color: var(--ink-3); font-size: 11px; letter-spacing: 0.06em; margin-bottom: 12px;">B. DBノードの関係グラフ（データ設計モード）</div>
+
+        <div style="position: relative; height: 320px; background: var(--dot); background-size: 14px 14px; border-radius: 6px; border: 1px solid var(--line); overflow: hidden;">
+          <svg style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;" preserveAspectRatio="none">
+            <path d="M 200 50 C 340 50, 420 80, 480 80" stroke="#1a1a1a" stroke-width="3" fill="none" opacity="0.85"/>
+            <path d="M 200 110 C 320 110, 380 130, 480 130" stroke="#3a3a3a" stroke-width="1.25" fill="none"/>
+            <path d="M 200 165 C 260 220, 240 240, 220 248" stroke="#3a3a3a" stroke-width="1.25" fill="none"/>
+          </svg>
+
+          <div class="db-node" style="position:absolute; left:30px; top:20px; width:170px;">
+            <div class="db-node-head"><span class="db-port"></span>🧝 キャラクター<span class="db-port active"></span></div>
+            <div class="db-row"><span class="db-port"></span><span class="ty">A</span>Name<span class="db-port"></span></div>
+            <div class="db-row"><span class="db-port"></span><span class="ty">🖼</span>顔画像<span class="db-port active"></span></div>
+            <div class="db-row"><span class="db-port"></span><span class="ty">0</span>HP<span class="db-port"></span></div>
+            <div class="db-row"><span class="db-port"></span><span class="ty">0</span>MP<span class="db-port"></span></div>
+            <div class="db-row"><span class="db-port"></span><span class="ty">🤚</span>装備<span class="db-port active"></span></div>
+          </div>
+
+          <div class="db-node" style="position:absolute; left:330px; top:50px; width:170px;">
+            <div class="db-node-head"><span class="db-port active"></span>🤚 装備品<span class="db-port"></span></div>
+            <div class="db-row"><span class="db-port"></span><span class="ty">A</span>名前<span class="db-port"></span></div>
+            <div class="db-row"><span class="db-port active"></span><span class="ty">🖼</span>アイコン画像<span class="db-port"></span></div>
+            <div class="db-row"><span class="db-port"></span><span class="ty">A</span>説明<span class="db-port"></span></div>
+            <div class="db-row"><span class="db-port"></span><span class="ty">0</span>価格<span class="db-port"></span></div>
+          </div>
+
+          <div class="db-node compact" style="position:absolute; left:60px; top:240px; width:160px;">
+            <div class="db-node-head"><span class="db-port active"></span>🖼 顔画像<span class="muted mono" style="font-size:9.5px; margin-left:auto;">▸ 圧縮</span><span class="db-port"></span></div>
+          </div>
+
+          <div class="legend" style="position:absolute; right:14px; bottom:10px; margin:0;">
+            <div class="item"><span style="display:inline-block;width:24px;height:0;border-top:3px solid var(--ink);"></span> 見出し同士</div>
+            <div class="item"><span style="display:inline-block;width:24px;height:0;border-top:1.25px solid var(--ink-2);"></span> 項目同士</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mono" style="color: var(--ink-3); font-size: 11px; letter-spacing: 0.06em; margin: 18px 0 12px;">C. ダイアログ集</div>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 22px;">
+
+        <div class="dialog-card">
+          <div class="dialog-head">File メニュー（OS風プルダウン）</div>
+          <div class="dialog-body" style="background: var(--bg-2); padding: 18px;">
+            <div class="menubar" style="border-radius: 4px;">
+              <button class="menu-item active">File ▾</button>
+              <button class="menu-item">Edit ▾</button>
+              <button class="menu-item">View ▾</button>
+              <button class="menu-item">Node ▾</button>
+              <button class="menu-item">Database ▾</button>
+              <button class="menu-item">Export ▾</button>
+            </div>
+            <div class="ctx-menu" style="margin-left: 6px; margin-top: 2px; width: 240px;">
+              <div class="ctx-row">新規プロジェクト… <span class="kbd">⌘N</span></div>
+              <div class="ctx-row">開く… <span class="kbd">⌘O</span></div>
+              <div class="ctx-row sub">最近のプロジェクト ▸</div>
+              <div class="ctx-sep"></div>
+              <div class="ctx-row">名前を変更…</div>
+              <div class="ctx-row">複製を作成</div>
+              <div class="ctx-sep"></div>
+              <div class="ctx-row">確定保存 <span class="kbd">⌘S</span></div>
+              <div class="ctx-row muted">自動保存（常時 ON）</div>
+              <div class="ctx-sep"></div>
+              <div class="ctx-row">エクスポート ▸</div>
+              <div class="ctx-row">削除…</div>
+              <div class="ctx-sep"></div>
+              <div class="ctx-row">閉じる <span class="kbd">⌘W</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dialog-card">
+          <div class="dialog-head">新規プロジェクト作成</div>
+          <div class="dialog-body" style="background: var(--bg-2); padding: 24px;">
+            <div class="modal-card" style="text-align:left; min-width: 0; padding: 18px 20px;">
+              <h3 style="margin:0 0 12px; font-family: var(--font-disp); font-size: 15px;">新規プロジェクト</h3>
+              <div class="form-row"><label>名前</label><input class="ipt" value="カジュアルRPG"></div>
+              <div class="form-row"><label>画面比率</label>
+                <div class="ratio-row">
+                  <button class="ratio-chip">16:9</button>
+                  <button class="ratio-chip is-active">9:16</button>
+                  <button class="ratio-chip">4:3</button>
+                  <button class="ratio-chip">1:1</button>
+                  <button class="ratio-chip">カスタム</button>
+                </div>
+              </div>
+              <div class="form-row"><label>解像度</label>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <input class="ipt" style="width:78px;" value="1080"> × <input class="ipt" style="width:78px;" value="1920"> px
+                </div>
+              </div>
+              <div class="form-row"><label>テンプレ</label>
+                <select class="ipt"><option>空のプロジェクト</option><option>ゲーム（タイトル+メニュー）</option><option>業務アプリ（ログイン+一覧）</option></select>
+              </div>
+              <div style="display:flex; justify-content:flex-end; gap:8px; margin-top: 12px;">
+                <button class="btn">キャンセル</button>
+                <button class="btn btn-primary">作成</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dialog-card">
+          <div class="dialog-head">画面ノード 右クリックメニュー</div>
+          <div class="dialog-body" style="background: var(--bg-2); padding: 22px; position: relative; min-height: 240px;">
+            <div class="node screen-node" style="position:absolute; left: 30px; top: 28px;">
+              <div class="screen-thumb noimg">[ NO IMAGE ]<br><span class="ratio">9:16</span></div>
+              <div class="screen-cap">設定画面</div>
+            </div>
+            <div class="ctx-menu" style="position:absolute; left: 200px; top: 56px; width: 240px;">
+              <div class="ctx-row hover">画面デザインを指定… <span class="muted mono" style="font-size:10px;">file</span></div>
+              <div class="ctx-row">クリップボードから貼り付け <span class="kbd">⌘V</span></div>
+              <div class="ctx-row muted">画面を描画…  <span class="badge-soon">SOON</span></div>
+              <div class="ctx-sep"></div>
+              <div class="ctx-row">ドキュメントを開く <span class="kbd">DblClick</span></div>
+              <div class="ctx-row">名前を変更…</div>
+              <div class="ctx-sep"></div>
+              <div class="ctx-row sub">種類を変更 ▸</div>
+              <div class="ctx-row">グループに追加 ▸</div>
+              <div class="ctx-sep"></div>
+              <div class="ctx-row warn">削除</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dialog-card">
+          <div class="dialog-head">処理ノード 右クリックメニュー</div>
+          <div class="dialog-body" style="background: var(--bg-2); padding: 22px; position: relative; min-height: 240px;">
+            <div class="node-proc" style="position:absolute; left: 30px; top: 28px;"><span class="proc-ic">▶</span><span class="proc-lbl">アプリ起動</span></div>
+            <div class="ctx-menu" style="position:absolute; left: 200px; top: 56px; width: 220px;">
+              <div class="ctx-row hover">アイコンを編集…</div>
+              <div class="ctx-row">アイコンを未設定に</div>
+              <div class="ctx-sep"></div>
+              <div class="ctx-row sub">形状を変更 ▸</div>
+              <div class="ctx-row">名前を変更…</div>
+              <div class="ctx-sep"></div>
+              <div class="ctx-row sub">種類を変更 ▸</div>
+              <div class="ctx-sep"></div>
+              <div class="ctx-row warn">削除</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dialog-card" style="grid-column: span 2;">
+          <div class="dialog-head">エクスポート（AI への引き渡し）</div>
+          <div class="dialog-body" style="background: var(--bg-2); padding: 24px;">
+            <div class="modal-card" style="text-align:left; min-width: 0; padding: 20px 22px; max-width: 720px; margin: 0 auto;">
+              <h3 style="margin:0 0 4px; font-family: var(--font-disp); font-size: 15px;">エクスポート</h3>
+              <p class="muted mono" style="font-size: 11px; margin: 0 0 14px;">プロジェクト「カジュアルRPG」 · 8 ノード · 8 DB · 14 アセット</p>
+
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 18px;">
+                <div>
+                  <div class="form-row"><label style="width:auto;">含めるもの</label></div>
+                  <label class="opt"><input type="checkbox" checked> 遷移図（PNG / SVG / JSON）</label>
+                  <label class="opt"><input type="checkbox" checked> 各画面の .md ドキュメント</label>
+                  <label class="opt"><input type="checkbox" checked> 全 DB（CSV / MD / JSON）</label>
+                  <label class="opt"><input type="checkbox" checked> 画面画像（実ファイル）</label>
+                  <label class="opt"><input type="checkbox"> 必要アセット算出結果</label>
+                  <label class="opt"><input type="checkbox"> README（プロジェクト概要）</label>
+                </div>
+                <div>
+                  <div class="form-row"><label style="width:auto;">出力形式</label></div>
+                  <label class="opt"><input type="radio" name="fmt" checked> ZIP 一括（推奨：AI に丸ごと渡す）</label>
+                  <label class="opt"><input type="radio" name="fmt"> Markdown 1ファイル（全部結合）</label>
+                  <label class="opt"><input type="radio" name="fmt"> JSON（マシン可読）</label>
+                  <label class="opt"><input type="radio" name="fmt"> 個別ファイル（フォルダで保存）</label>
+
+                  <div class="form-row" style="margin-top:14px;"><label style="width:auto;">プリセット</label></div>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button class="btn">AIプロンプト用</button>
+                    <button class="btn">仕様書（人間用）</button>
+                    <button class="btn">引き継ぎ資料</button>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-top: 18px;">
+                <span class="mono muted" style="font-size:11px;">出力先: ~/Downloads/casualrpg_2026-04-18.zip</span>
+                <div style="display:flex; gap:8px;">
+                  <button class="btn">キャンセル</button>
+                  <button class="btn btn-primary">⇩ エクスポート</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ========== Footer ========== -->
+  <footer class="app-footer">
+    <span>● 自動保存 · 17:02</span>
+    <span>nodes 8 · edges 6</span>
+    <span>databases 8 · records 208</span>
+    <span style="margin-left:auto;">App Design Board · wireframe</span>
+  </footer>
+</div>
+
+<script>
+  // tab switcher disabled in print; show all screens
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.screen').forEach(s => s.classList.add('is-active'));
+  });
+  // auto print after fonts load
+  (async () => {
+    try { if (document.fonts && document.fonts.ready) { await document.fonts.ready; } } catch(e){}
+    setTimeout(() => window.print(), 600);
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+services:
+  penpot-frontend:
+    command:
+      - /bin/sh
+      - -lc
+      - >
+        mkdir -p
+        /tmp/planningtool-nginx/client_temp
+        /tmp/planningtool-nginx/proxy_temp_path
+        /tmp/planningtool-nginx/fastcgi_temp
+        /tmp/planningtool-nginx/uwsgi_temp
+        /tmp/planningtool-nginx/scgi_temp
+        && /usr/sbin/nginx -g 'daemon off;'
+    volumes:
+      - penpot_assets:/opt/data/assets
+      - C:/Projects/PlanningTool/research/penpot-local/nginx.conf.template:/tmp/nginx.conf.template:ro
+      - C:/Projects/PlanningTool/research/penpot-local/planningtool-bridge.js:/opt/planningtool/planningtool-bridge.js:ro

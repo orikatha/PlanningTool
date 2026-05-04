@@ -1,0 +1,13 @@
+-- DO NOT RUN.
+--
+-- This file used to grant every local Penpot profile edit access to every
+-- local team and project. That breaks PlanningTool project isolation.
+--
+-- 2026-05-04:
+-- The broad grants were reverted in the local Penpot database.
+-- Only each profile's default team and default project relation should remain.
+--
+-- Required rule:
+-- Never grant all profiles access to all Penpot teams/projects.
+-- PlanningTool must bind each project to its own Penpot file and only use
+-- the minimum profile/team/project/file access required for that binding.

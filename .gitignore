@@ -1,0 +1,16 @@
+node_modules/
+dist/
+
+.planningtool/
+
+*.log
+*.err.log
+*.tsbuildinfo
+
+penpot-cookies.txt
+
+.env
+.env.*
+
+research/installers/
+research/penpot/
