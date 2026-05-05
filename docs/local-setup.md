@@ -9,6 +9,16 @@ npm install
 npm run dev
 ```
 
+## Local tools
+
+Use the project-local ripgrep copy when searching from Codex/PowerShell:
+
+```powershell
+.\.tools\rg.exe --files
+```
+
+Do not call plain `rg` in this environment. It resolves to Codex's bundled executable under `WindowsApps`, and PowerShell cannot launch that path directly (`Access is denied`).
+
 ## Penpot
 
 Penpot itself is not committed to this repository.
@@ -31,6 +41,8 @@ The following local data is not pushed:
 - `.planningtool/`
 - `node_modules/`
 - `dist/`
+- `.npm-cache/`
+- `.tools/`
 - `penpot-cookies.txt`
 - `.env`
 

@@ -95,6 +95,7 @@ import {
 import "@mdxeditor/editor/style.css";
 
 type BoardNodeData = {
+  project: Project;
   node: ProjectNode;
   referenceStats: { outgoing: number; incoming: number };
   selectedNodeIds: string[];
@@ -153,14 +154,16 @@ const aspectRatioOptions: { value: AspectRatio; label: string }[] = [
 const NODE_BASE_SIZE = 42;
 const NODE_COLLAPSED_WIDTH = NODE_BASE_SIZE * 3;
 const NODE_COLLAPSED_HEIGHT = NODE_BASE_SIZE;
-const NODE_EXPANDED_WIDTH = NODE_BASE_SIZE * 3;
-const NODE_EXPANDED_HEIGHT = NODE_BASE_SIZE * 2;
+const NODE_DEFAULT_WIDTH = NODE_BASE_SIZE * 5;
+const NODE_SCREEN_EXPANDED_HEIGHT = NODE_BASE_SIZE * 5;
+const NODE_PROCESS_EXPANDED_HEIGHT = NODE_BASE_SIZE * 5;
+const NODE_DB_EXPANDED_HEIGHT = NODE_BASE_SIZE * 2;
 const NODE_HEADER_HEIGHT = NODE_BASE_SIZE;
 const SCREEN_PREVIEW_PADDING = 3;
 const DEFAULT_NODE_SIZES: Record<ProjectNode["type"], { width: number; height: number }> = {
-  screen: { width: NODE_COLLAPSED_WIDTH, height: NODE_COLLAPSED_HEIGHT },
-  process: { width: NODE_COLLAPSED_WIDTH, height: NODE_COLLAPSED_HEIGHT },
-  db: { width: NODE_COLLAPSED_WIDTH, height: NODE_COLLAPSED_HEIGHT },
+  screen: { width: NODE_DEFAULT_WIDTH, height: NODE_SCREEN_EXPANDED_HEIGHT },
+  process: { width: NODE_DEFAULT_WIDTH, height: NODE_COLLAPSED_HEIGHT },
+  db: { width: NODE_DEFAULT_WIDTH, height: NODE_COLLAPSED_HEIGHT },
   group: { width: NODE_COLLAPSED_WIDTH, height: NODE_COLLAPSED_HEIGHT },
 };
 
@@ -373,6 +376,17 @@ function getFittedScreenPreviewSize(node: ScreenNode, nodeSize = getNodeSize(nod
   }
 
   return { width: availableHeight * aspect, height: availableHeight };
+}
+
+function getExpandedNodeHeight(node: ProjectNode, nodeSize = getNodeSize(node)) {
+  const defaultExpandedHeight = isScreenNode(node)
+    ? NODE_SCREEN_EXPANDED_HEIGHT
+    : isProcessNode(node)
+      ? NODE_PROCESS_EXPANDED_HEIGHT
+      : isDbNode(node)
+        ? NODE_DB_EXPANDED_HEIGHT
+        : nodeSize.height;
+  return Math.max(nodeSize.height, defaultExpandedHeight);
 }
 
 function readStoredPenpotLastUrl() {
@@ -625,7 +639,6 @@ function createInitialStoredPlanningProject(name: string, projectFileId: string)
 
 function BoardNode({ data }: { data: BoardNodeData }) {
   const node = data.node;
-  const summary = summarizeTree(node);
   const isSelected = data.selectedNodeIds.includes(node.id);
   const initialNodeSize = getNodeSize(node);
   const hasExpandableDetails = isScreenNode(node) || isProcessNode(node) || isDbNode(node);
@@ -706,44 +719,11 @@ function BoardNode({ data }: { data: BoardNodeData }) {
     setDetailsOpen(nextOpen);
     data.onResizeNode(
       node.id,
-      nextOpen ? NODE_EXPANDED_WIDTH : NODE_COLLAPSED_WIDTH,
-      nextOpen ? NODE_EXPANDED_HEIGHT : NODE_COLLAPSED_HEIGHT,
+      nodeSize.width,
+      nextOpen ? getExpandedNodeHeight(node, nodeSize) : NODE_COLLAPSED_HEIGHT,
       node.x,
       node.y,
       true,
-    );
-  }
-
-  if (false && isProcessNode(node)) {
-    return (
-      <div className={`board-node board-node-process board-node-shape-${node.shape ?? "pill"} ${isSelected ? "is-selected" : ""}`}>
-        <div className="process-node-shell">
-          <Handle id="right" type="source" position={Position.Right} className="node-handle process-handle process-handle-right" />
-          <Handle id="left" type="source" position={Position.Left} className="node-handle process-handle process-handle-left" />
-          <Handle id="top" type="source" position={Position.Top} className="node-handle process-handle process-handle-top" />
-          <div className="board-node-head">
-            <span className="emoji">{node.icon}</span>
-            <span className="node-name">{node.name}</span>
-            <button
-              className={`node-expand-button ${detailsOpen ? "is-open" : ""}`}
-              title={detailsOpen ? "詳細を閉じる" : "詳細を開く"}
-              aria-label={detailsOpen ? "詳細を閉じる" : "詳細を開く"}
-              onClick={(event) => {
-                event.stopPropagation();
-                setDetailsOpen((current) => !current);
-              }}
-            />
-          </div>
-          <Handle id="bottom" type="source" position={Position.Bottom} className="node-handle process-handle process-handle-bottom" />
-        </div>
-        {detailsOpen ? (
-          <div className="tree-summary">
-            <span>DB {summary.db}</span>
-            <span>画面 {summary.screen}</span>
-            <span>処理 {summary.process}</span>
-          </div>
-        ) : null}
-      </div>
     );
   }
 
@@ -751,8 +731,8 @@ function BoardNode({ data }: { data: BoardNodeData }) {
     <div className={`board-node board-node-${node.type} ${isSelected ? "is-selected" : ""}`}>
       <NodeResizer
         isVisible={isSelected}
-        minWidth={detailsOpen ? NODE_EXPANDED_WIDTH : NODE_COLLAPSED_WIDTH}
-        minHeight={detailsOpen ? NODE_EXPANDED_HEIGHT : NODE_COLLAPSED_HEIGHT}
+        minWidth={NODE_COLLAPSED_WIDTH}
+        minHeight={NODE_COLLAPSED_HEIGHT}
         lineClassName="node-resize-line"
         handleClassName="node-resize-handle"
         onResize={(_, params) => {
@@ -847,12 +827,8 @@ function BoardNode({ data }: { data: BoardNodeData }) {
           <span title="このDBが参照されている数">↙ <strong>{data.referenceStats.incoming}</strong></span>
         </div>
       ) : null}
-      {(isScreenNode(node) || isProcessNode(node)) && detailsOpen ? (
-        <div className="tree-summary">
-          <span>DB {summary.db}</span>
-          <span>画面 {summary.screen}</span>
-          <span>処理 {summary.process}</span>
-        </div>
+      {isProcessNode(node) && detailsOpen ? (
+        <ReadOnlyTreeRows items={node.tree} project={data.project} />
       ) : null}
     </div>
   );
@@ -899,6 +875,7 @@ function makeFlowNodes(
       position: { x: node.x, y: node.y },
       style: { width: size.width, height: size.height },
       data: {
+        project,
         node,
         referenceStats: getNodeReferenceStats(project, node),
         selectedNodeIds,
@@ -1404,6 +1381,59 @@ function TreeRows({
           </div>
         );
       })}
+    </div>
+  );
+}
+
+function ReadOnlyTreeRows({ items, project }: { items: TreeItem[]; project: Project }) {
+  const lines = flattenTreeLines(items);
+
+  if (!lines.length) {
+    return <div className="node-tree-preview node-tree-preview-empty">構成ツリーは空です。</div>;
+  }
+
+  return (
+    <div className="node-tree-preview">
+      <div className="tree-lines">
+        {lines.map(({ item, depth, isLast, ancestorHasNext }, lineIndex) => {
+          const icon = item.icon === undefined ? itemTypeGlyph(item.type) : item.icon;
+          const tone = getTreeItemTone(item, project);
+          const targetNode = item.ref?.node ? findNode(project, item.ref.node) : undefined;
+          const targetDb = item.ref?.db
+            ? project.nodes.find((node): node is DbNode => isDbNode(node) && node.id === item.ref?.db)
+            : undefined;
+
+          return (
+            <div
+              key={item.id}
+              className={`tree-line tree-line-${tone}`}
+              style={
+                {
+                  "--tree-z": lines.length - lineIndex,
+                  "--drop-line-left": `${Math.max(0, depth - 1) * 24}px`,
+                  "--tree-indent": `${Math.max(0, depth - 1) * 24}px`,
+                } as CSSProperties
+              }
+            >
+              {ancestorHasNext.map((hasNext, connectorIndex) => (
+                <span
+                  key={`${item.id}-ancestor-${connectorIndex}`}
+                  className={`tree-connector ${hasNext ? "continue" : ""}`}
+                />
+              ))}
+              {depth > 1 ? (
+                <span className={`tree-connector ${isLast ? "elbow" : "tee"}`} />
+              ) : null}
+              <div className={`tree-row tree-row-${item.type} tree-row-${tone}`}>
+                {icon ? <span className="tree-glyph">{icon}</span> : null}
+                <span className="tree-label">{item.label}</span>
+                {targetNode ? <span className="node-tree-ref">{formatNodeTitle(targetNode)}</span> : null}
+                {targetDb ? <span className="node-tree-ref">{targetDb.name}{item.ref?.recordId ? ` / ${item.ref.recordId}` : ""}</span> : null}
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
